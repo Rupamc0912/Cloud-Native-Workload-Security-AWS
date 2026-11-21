@@ -2,6 +2,8 @@
 
 A secure container deployment on **Amazon ECS Fargate** with **Amazon ECR**, provisioned with **Terraform** and delivered through a **GitHub Actions** pipeline that scans images, generates an SBOM and blocks risky builds before they reach AWS.
 
+> **Status:** The AWS infrastructure was deployed and tested, then destroyed with `terraform destroy` to avoid ongoing costs. The screenshots below show the deployed state. The pipeline's AWS steps are switched off by default (see "Deploy it yourself").
+
 ## What this project demonstrates
 
 - Least-privilege IAM: a scoped task execution role and a task role with **no permissions**
@@ -44,6 +46,8 @@ Every push and pull request: build image, generate a CycloneDX SBOM (uploaded as
 
 **Blocking policy:** the build fails on fixable HIGH and CRITICAL vulnerabilities. Findings with no available fix are reported but do not block. The blocked severities are configurable with the repository variable `TRIVY_BLOCK_SEVERITY` (default `CRITICAL,HIGH`).
 
+> The red "Demo: add vulnerable dependency" run in the Actions tab is intentional. It's a pull request that adds a known-vulnerable package to show the policy gate blocking it before anything reaches AWS.
+
 | Stage | Evidence |
 |---|---|
 | Report-only scan | `docs/screenshots/11-trivy-scan-report-only.JPG` |
@@ -74,7 +78,7 @@ docs/screenshots/                Evidence
 1. Create an IAM user and configure the AWS CLI (`aws configure`)
 2. In `terraform/`, create `terraform.tfvars` with `allowed_ingress_cidr`, `github_repository` and `github_oidc_subject` (no secrets, but keep it out of Git)
 3. `terraform init && terraform apply`
-4. Add the `AWS_ROLE_ARN` repository secret (output: `github_pipeline_role_arn`)
+4. Add the `AWS_ROLE_ARN` repository secret (output: `github_pipeline_role_arn`) and a repository variable `DEPLOY_TO_AWS` set to `true`, which switches on the pipeline's AWS steps
 5. Push to `main`; the pipeline builds, scans and pushes the image
 6. Clean up with `terraform destroy`
 
