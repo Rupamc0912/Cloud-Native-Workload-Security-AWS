@@ -57,19 +57,19 @@ jobs:
           exit-code: "1"
 
       - name: Configure AWS credentials (OIDC, no stored keys)
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_TO_AWS == 'true'
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: us-east-1
 
       - name: Log in to Amazon ECR
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_TO_AWS == 'true'
         id: login-ecr
         uses: aws-actions/amazon-ecr-login@v2
 
       - name: Tag and push image to ECR
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_TO_AWS == 'true'
         run: |
           IMAGE="${{ steps.login-ecr.outputs.registry }}/secure-workload-app:${{ github.sha }}"
           docker tag secure-app:${{ github.sha }} "$IMAGE"
